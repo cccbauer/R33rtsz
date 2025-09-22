@@ -1,0 +1,9 @@
+import nibabel as nb
+import nypipe as np
+
+img = nb.load('Dump-0000.par')
+img2 = nb.Nifti1Image(img.get_data().astype(np.int16), img.affine, img.header)
+img2.set_data_dtype(np.int16)
+img2.header['scl_slope'] = 0
+img2.header['scl_inter'] = 0
+img2.to_filename('Dump-0000.nii')

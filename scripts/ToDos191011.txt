@@ -1,0 +1,14 @@
+ToDos
+
+- (ok)registration mni to study ref (study_ref LPI, MNI
+- (ok) short output
+   FSLOUTPUTTYPE=NIFTI
+   export FSLOUTPUTTYPE
+- (ok)all xml should be corrected in rtsz_template 7,8,9.10
+- (ok) randomization script for xmls
+- (ok) murfi setup complete
+- (ok) fsl setup complete
+- (ok) anaconda
+- check selfother matching questions
+- life track eye tracker
+- (ok) heudiconv

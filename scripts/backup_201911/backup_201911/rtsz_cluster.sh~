@@ -1,0 +1,71 @@
+#!/bin/bash
+
+
+#Step 1: create cluster
+#Step 2: create masks
+#Step 3: create masks
+#Step 4: run murfi for realtime
+
+subj=$1
+step=$2
+thresh=$3
+cluster1=$4
+cluster2=$5
+numclus=$6
+subj_dir=/home/rt/rtsz/subjects/$subj
+
+if [ ${step} = 1 ]
+then
+    echo "find cluster"
+    cluster --in=/home/rt/rtsz/output/model01/task001/$subj/zstats/zstat03.nii.gz --thresh=$thresh -o /home/rt/rtsz/output/model01/task001/$subj/zstats/zstat03_cluster
+    fslview /home/rt/rtsz/output/model01/task001/$subj/mean/median.nii.gz /home/rt/rtsz/output/model01/task001/$subj/zstats/zstat03_cluster.nii
+fi
+
+if [ ${step} = 2 ]
+then
+    echo "creating masks"
+	if [ ${numclus} = 1 ]
+	then
+    	fslmaths -dt float /home/rt/rtsz/output/model01/task001/$subj/zstats/zstat03_cluster.nii -thr $cluster1 -uthr $cluster1 -bin /$subj_dir/mask/stg_use.nii
+        echo "used 1 mask to create stg_use.nii"
+  
+	fi
+
+	if [ ${numclus} = 2 ]
+	then
+	fslmaths -dt float /home/rt/rtsz/output/model01/task001/$subj/zstats/zstat03_cluster.nii -thr $cluster1 -uthr $cluster1 -bin /$subj_dir/mask/stg1.nii
+	fslmaths -dt float /home/rt/rtsz/output/model01/task001/$subj/zstats/zstat03_cluster.nii -thr $cluster2 -uthr $cluster2 -bin /$subj_dir/mask/stg2.nii
+	fslmaths /$subj_dir/mask/stg1.nii -add /$subj_dir/mask/stg2.nii.gz /$subj_dir/mask/stg_use.nii
+	echo "used 2 masks to create stg_use.nii" 
+	
+	fi
+	
+fi
+
+if [ ${step} = 3 ]
+then
+    echo "register stg mask"
+        if [ ${numclus} = 1 ]
+	then
+        python /home/rt/register2mean.py -s $subj_dir -r $subj_dir/mask/stg_use.nii.gz -m /$subj_dir/xfm/study_ref.nii
+	mv $subj_dir/mask/stg_use.nii $subj_dir/mask/stg.nii 
+        echo "register non mask"
+#       python /home/rt/register2mean.py -s $subj_dir -r /home/rt/rtsz/subjects/rtsz_998/mask/stg_non.nii -m $subj_dir/xfm/study_ref.nii
+	python /home/rt/register2mean.py -s $subj_dir -r $subj_dir/mask/non_use.nii.gz -m $subj_dir/xfm/study_ref.nii
+#	mv $subj_dir/mask/stg_non.nii $subj_dir/mask/non.nii 
+	mv $subj_dir/mask/non_use.nii $subj_dir/mask/non.nii 
+	fslview $subj_dir/xfm/study_ref.nii $subj_dir/mask/stg.nii -l Red $subj_dir/mask/non.nii -l Green
+  
+	fi
+
+	if [ ${numclus} = 2 ]
+	then
+        python /home/rt/register2mean.py -s $subj_dir -r $subj_dir/mask/stg_use.nii.gz -m /$subj_dir/xfm/study_ref.nii
+	mv $subj_dir/mask/stg_use.nii $subj_dir/mask/stg.nii 
+        echo "register non mask"
+        python /home/rt/register2mean.py -s $subj_dir -r /home/rt/rtsz/subjects/rtsz_998/mask/stg_non.nii -m $subj_dir/xfm/study_ref.nii
+	mv $subj_dir/mask/stg_non.nii $subj_dir/mask/non.nii 
+	fslview $subj_dir/xfm/study_ref.nii $subj_dir/mask/stg.nii -l Red $subj_dir/mask/non.nii -l Green
+        
+        fi
+fi
